@@ -38,4 +38,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=5 \
 # the API (which serves the dashboard at /). Season defaults to the current
 # year; docker-compose.yml can override args (e.g. --season / --history-seasons).
 # `--migrate-only` exits after migrations for a one-shot init job.
-CMD ["python", "-m", "app.pipeline.run_all", "--history-seasons", "3"]
+CMD ["python", "-m", "app.pipeline.run_all", "--history-seasons", "0"]

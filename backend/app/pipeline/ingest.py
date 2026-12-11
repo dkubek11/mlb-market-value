@@ -1,3 +1,4 @@
+import os
 import re
 import unicodedata
 from datetime import date, datetime, timezone
@@ -263,8 +264,16 @@ def ingest_season(db: Session, season: int, include_salary: bool = True) -> None
     except Exception as exc:
         print(f"WARNING: Baseball-Reference bWAR fetch failed ({exc!r}); continuing without it")
         bwar_by_player = {"bat": {}, "pit": {}}
-    print(f"[{season}] fetching pitch-by-pitch Statcast data for release extension...")
-    pitcher_extension = statcast_extension.fetch_extension(season)
+    if os.environ.get("SKIP_STATCAST_EXTENSION", "").strip().lower() in {"1", "true", "yes"}:
+        print(f"[{season}] skipping Statcast release extension (SKIP_STATCAST_EXTENSION is set)")
+        pitcher_extension = {}
+    else:
+        print(f"[{season}] fetching pitch-by-pitch Statcast data for release extension...")
+        try:
+            pitcher_extension = statcast_extension.fetch_extension(season)
+        except Exception as exc:
+            print(f"WARNING: Statcast release extension fetch failed ({exc!r}); continuing without it")
+            pitcher_extension = {}
 
     fip_constant = _compute_fip_constant(pitching_splits)
     print(f"[{season}] computed FIP constant: {fip_constant:.3f}")
